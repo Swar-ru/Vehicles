@@ -7,6 +7,15 @@ public final class Car extends AbstractTransport {
 
     public Car(String name, int maxSpeed, CombustionEngine engine, int doors, String color) {
         super(name, TransportType.CAR, maxSpeed);
+        if (engine == null) {
+            throw new IllegalArgumentException("Двигатель не может быть null");
+        }
+        if (doors <= 0) {
+            throw new IllegalArgumentException("Количество дверей должно быть положительным");
+        }
+        if (color == null || color.trim().isEmpty()) {
+            throw new IllegalArgumentException("Цвет не может быть пустым");
+        }
         this.engine = engine;
         this.doors = doors;
         this.color = color;
@@ -14,42 +23,76 @@ public final class Car extends AbstractTransport {
 
     @Override
     public void startEngine() {
-        engine.start();
-        engineRunning = true;
-        System.out.println("Двигатель автомобиля " + name + " запущен");
+        try {
+            if (isCrashed()) {
+                System.out.println("❌ Автомобиль разбит! Двигатель не запускается.");
+                return;
+            }
+            engine.start();
+            engineRunning = true;
+            System.out.println("✅ Двигатель автомобиля " + name + " запущен");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при запуске двигателя автомобиля: " + e.getMessage());
+            engineRunning = false;
+        }
     }
 
     @Override
     public void stopEngine() {
-        engine.stop();
-        engineRunning = false;
-        System.out.println("Двигатель автомобиля " + name + " остановлен");
+        try {
+            if (!engineRunning) {
+                System.out.println("ℹ️ Двигатель автомобиля уже остановлен");
+                return;
+            }
+            engine.stop();
+            engineRunning = false;
+            System.out.println("✅ Двигатель автомобиля " + name + " остановлен");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при остановке двигателя автомобиля: " + e.getMessage());
+        }
     }
 
     @Override
     public void move() {
-        if (!engineRunning) {
-            System.out.println("Сначала запустите двигатель!");
-            return;
+        try {
+            if (isCrashed()) {
+                System.out.println("❌ Автомобиль разбит! Движение невозможно.");
+                return;
+            }
+            if (!engineRunning) {
+                System.out.println("❌ Сначала запустите двигатель!");
+                return;
+            }
+            System.out.println("🚗 " + name + " начал движение");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при начале движения автомобиля: " + e.getMessage());
         }
-        System.out.println(name + " начал движение");
     }
 
     @Override
     public void stop() {
-        System.out.println(name + " остановился");
+        try {
+            System.out.println("🛑 " + name + " остановился");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при остановке автомобиля: " + e.getMessage());
+        }
     }
 
     @Override
     public String getInfo() {
-        return "Автомобиль: " + name + "\n" +
-                "Тип: " + type + "\n" +
-                "Макс. скорость: " + maxSpeed + " км/ч\n" +
-                "Двигатель: " + engine.getModel() + " (" + engine.getPower() + " л.с.)\n" +
-                "Топливо: " + engine.getFuelType() + "\n" +
-                "Двери: " + doors + "\n" +
-                "Цвет: " + color + "\n" +
-                "Двигатель работает: " + (engineRunning ? "Да" : "Нет") + "\n" +
-                "Пройдено: " + String.format("%.1f", distanceTraveled) + " км";
+        try {
+            return "🚗 Автомобиль: " + name + "\n" +
+                    "Тип: " + type + "\n" +
+                    "Макс. скорость: " + maxSpeed + " км/ч\n" +
+                    "Двигатель: " + engine.getModel() + " (" + engine.getPower() + " л.с.)\n" +
+                    "Топливо: " + engine.getFuelType() + "\n" +
+                    "Двери: " + doors + "\n" +
+                    "Цвет: " + color + "\n" +
+                    "Двигатель работает: " + (engineRunning ? "✅ Да" : "❌ Нет") + "\n" +
+                    "Состояние: " + (isCrashed() ? "💥 РАЗБИТ" : "✅ Исправен") + "\n" +
+                    "Пройдено: " + String.format("%.1f", distanceTraveled) + " км";
+        } catch (Exception e) {
+            return "❌ Ошибка при получении информации об автомобиле: " + e.getMessage();
+        }
     }
 }
