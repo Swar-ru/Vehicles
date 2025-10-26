@@ -6,61 +6,96 @@ public final class Bicycle extends AbstractTransport {
 
     public Bicycle(String name, int maxSpeed, int gears, String frameMaterial) {
         super(name, TransportType.BICYCLE, maxSpeed);
+        if (gears <= 0) {
+            throw new IllegalArgumentException("Количество передач должно быть положительным");
+        }
+        if (frameMaterial == null || frameMaterial.trim().isEmpty()) {
+            throw new IllegalArgumentException("Материал рамы не может быть пустым");
+        }
         this.gears = gears;
         this.frameMaterial = frameMaterial;
     }
 
     @Override
     public void startEngine() {
-        // У велосипеда нет двигателя
-        if (engineRunning) {
-            System.out.println("Велосипед уже готов к движению!");
-            return;
+        try {
+            if (isCrashed()) {
+                System.out.println("❌ Велосипед сломан! Невозможно начать движение.");
+                return;
+            }
+            if (engineRunning) {
+                System.out.println("ℹ️ Велосипед уже готов к движению!");
+                return;
+            }
+            engineRunning = true;
+            System.out.println("✅ Велосипед " + name + " готов к движению");
+            System.out.println("🚴 Можно начинать крутить педали!");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при подготовке велосипеда: " + e.getMessage());
+            engineRunning = false;
         }
-        engineRunning = true;
-        System.out.println("Велосипед " + name + " готов к движению");
-        System.out.println("Можно начинать крутить педали!");
     }
 
     @Override
     public void stopEngine() {
-        if (!engineRunning) {
-            System.out.println("Велосипед уже остановлен!");
-            return;
+        try {
+            if (!engineRunning) {
+                System.out.println("ℹ️ Велосипед уже остановлен!");
+                return;
+            }
+            engineRunning = false;
+            System.out.println("✅ Велосипед " + name + " остановлен");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при остановке велосипеда: " + e.getMessage());
         }
-        engineRunning = false;
-        System.out.println("Велосипед " + name + " остановлен");
     }
 
     @Override
     public void move() {
-        if (!engineRunning) {
-            System.out.println("Сначала подготовьте велосипед к движению!");
-            return;
+        try {
+            if (isCrashed()) {
+                System.out.println("❌ Велосипед сломан! Движение невозможно.");
+                return;
+            }
+            if (!engineRunning) {
+                System.out.println("❌ Сначала подготовьте велосипед к движению!");
+                return;
+            }
+            System.out.println("🚴 " + name + " начал движение (педали крутятся)");
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при начале движения велосипеда: " + e.getMessage());
         }
-        System.out.println(name + " начал движение (педали крутятся)");
     }
 
     @Override
     public void stop() {
-        if (!engineRunning) {
-            System.out.println("Велосипед " + name + " уже остановлен");
-            return;
-        }
+        try {
+            if (!engineRunning) {
+                System.out.println("ℹ️ Велосипед " + name + " уже остановлен");
+                return;
+            }
 
-        System.out.println(name + " остановился");
-        engineRunning = false; // При остановке также "останавливаем двигатель"
+            System.out.println("🛑 " + name + " остановился");
+            engineRunning = false;
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка при остановке велосипеда: " + e.getMessage());
+        }
     }
 
     @Override
     public String getInfo() {
-        return "Велосипед: " + name + "\n" +
-                "Тип: " + type + "\n" +
-                "Макс. скорость: " + maxSpeed + " км/ч\n" +
-                "Передачи: " + gears + "\n" +
-                "Материал рамы: " + frameMaterial + "\n" +
-                "Топливо: " + FuelType.HUMAN_POWER + "\n" +
-                "Готов к движению: " + (engineRunning ? "Да" : "Нет") + "\n" +
-                "Пройдено: " + String.format("%.1f", distanceTraveled) + " км";
+        try {
+            return "🚴 Велосипед: " + name + "\n" +
+                    "Тип: " + type + "\n" +
+                    "Макс. скорость: " + maxSpeed + " км/ч\n" +
+                    "Передачи: " + gears + " скоростей\n" +
+                    "Материал рамы: " + frameMaterial + "\n" +
+                    "Топливо: " + FuelType.HUMAN_POWER + "\n" +
+                    "Готов к движению: " + (engineRunning ? "✅ Да" : "❌ Нет") + "\n" +
+                    "Состояние: " + (isCrashed() ? "💥 СЛОМАН" : "✅ Исправен") + "\n" +
+                    "Пройдено: " + String.format("%.1f", distanceTraveled) + " км";
+        } catch (Exception e) {
+            return "❌ Ошибка при получении информации о велосипеде: " + e.getMessage();
+        }
     }
 }

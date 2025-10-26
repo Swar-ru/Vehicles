@@ -5,14 +5,13 @@ public interface ITransport {
     TransportType getType();
     int getMaxSpeed();
     boolean isEngineRunning();
-    double getDistanceTraveled();
-    double getCurrentAltitude();
     boolean isCrashed();
+    double getDistanceTraveled();
+
     void startEngine();
     void stopEngine();
     void move();
     void stop();
-    String getInfo();
     void updateDistance(double distance);
-    void updateAltitude(double altitudeChange);
+    String getInfo();
 }
